@@ -59,27 +59,29 @@
 				
 				<option value="file1">github.com/shaunmolloy/bugbox/cmd/setup/setup.go (0.0%)</option>
 				
-				<option value="file2">github.com/shaunmolloy/bugbox/internal/issues/github/github.go (0.0%)</option>
+				<option value="file2">github.com/shaunmolloy/bugbox/internal/issues/github/github.go (51.7%)</option>
 				
-				<option value="file3">github.com/shaunmolloy/bugbox/internal/issues/github/utils.go (0.0%)</option>
+				<option value="file3">github.com/shaunmolloy/bugbox/internal/issues/github/utils.go (100.0%)</option>
 				
-				<option value="file4">github.com/shaunmolloy/bugbox/internal/logging/logging.go (85.7%)</option>
+				<option value="file4">github.com/shaunmolloy/bugbox/internal/issues/request.go (100.0%)</option>
 				
-				<option value="file5">github.com/shaunmolloy/bugbox/internal/scheduler/fetch_issues.go (0.0%)</option>
+				<option value="file5">github.com/shaunmolloy/bugbox/internal/logging/logging.go (85.7%)</option>
 				
-				<option value="file6">github.com/shaunmolloy/bugbox/internal/storage/config/config.go (93.8%)</option>
+				<option value="file6">github.com/shaunmolloy/bugbox/internal/scheduler/fetch_issues.go (0.0%)</option>
 				
-				<option value="file7">github.com/shaunmolloy/bugbox/internal/storage/config/issues.go (0.0%)</option>
+				<option value="file7">github.com/shaunmolloy/bugbox/internal/storage/config/config.go (93.8%)</option>
 				
-				<option value="file8">github.com/shaunmolloy/bugbox/internal/storage/config/utils.go (91.7%)</option>
+				<option value="file8">github.com/shaunmolloy/bugbox/internal/storage/config/issues.go (23.5%)</option>
 				
-				<option value="file9">github.com/shaunmolloy/bugbox/internal/tui/tui.go (0.0%)</option>
+				<option value="file9">github.com/shaunmolloy/bugbox/internal/storage/config/utils.go (91.7%)</option>
 				
-				<option value="file10">github.com/shaunmolloy/bugbox/internal/tui/utils.go (0.0%)</option>
+				<option value="file10">github.com/shaunmolloy/bugbox/internal/tui/tui.go (0.0%)</option>
 				
-				<option value="file11">github.com/shaunmolloy/bugbox/internal/types/state.go (0.0%)</option>
+				<option value="file11">github.com/shaunmolloy/bugbox/internal/tui/utils.go (0.0%)</option>
 				
-				<option value="file12">github.com/shaunmolloy/bugbox/internal/utils/time.go (0.0%)</option>
+				<option value="file12">github.com/shaunmolloy/bugbox/internal/types/state.go (100.0%)</option>
+				
+				<option value="file13">github.com/shaunmolloy/bugbox/internal/utils/time.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -98,6 +100,7 @@
 import (
         "fmt"
         "log"
+        "net/http"
         "os"
 
         "github.com/shaunmolloy/bugbox/cmd/setup"
@@ -118,7 +121,8 @@ func main() <span class="cov0" title="0">{
                 os.Exit(1)
         }</span>
 
-        <span class="cov0" title="0">scheduler.FetchIssues()
+        <span class="cov0" title="0">client := &amp;http.Client{}
+        scheduler.FetchIssues(client)
         tui.Start()</span>
 }
 </pre>
@@ -221,6 +225,7 @@ import (
         "net/http"
         "net/url"
 
+        "github.com/shaunmolloy/bugbox/internal/issues"
         "github.com/shaunmolloy/bugbox/internal/logging"
         "github.com/shaunmolloy/bugbox/internal/storage/config"
         "github.com/shaunmolloy/bugbox/internal/types"
@@ -228,7 +233,7 @@ import (
 
 const baseURL = "https://api.github.com"
 
-func FetchAllIssues(fetchAll bool) error <span class="cov0" title="0">{
+func FetchAllIssues(fetchAll bool, client issues.HttpClient) error <span class="cov8" title="1">{
         conf, _ := config.LoadConfig()
 
         // Load existing issues
@@ -238,8 +243,8 @@ func FetchAllIssues(fetchAll bool) error <span class="cov0" title="0">{
                 logging.Error(fmt.Sprintf("Error loading existing issues: %v", err))
         }</span>
 
-        <span class="cov0" title="0">for _, org := range conf.Orgs </span><span class="cov0" title="0">{
-                issues, err := FetchIssues(org, fetchAll)
+        <span class="cov8" title="1">for _, org := range conf.Orgs </span><span class="cov0" title="0">{
+                issues, err := FetchIssues(org, fetchAll, client)
                 if err != nil </span><span class="cov0" title="0">{
                         logging.Error(fmt.Sprintf("Error fetching issues for org %s: %v", org, err))
                         continue</span>
@@ -275,15 +280,15 @@ func FetchAllIssues(fetchAll bool) error <span class="cov0" title="0">{
                 }
         }
 
-        <span class="cov0" title="0">if err := config.SaveIssues(issuesConf); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := config.SaveIssues(issuesConf); err != nil </span><span class="cov0" title="0">{
                 logging.Error(fmt.Sprintf("Error saving issues: %v", err))
                 return err
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func FetchIssues(owner string, fetchAll bool) ([]types.Issue, error) <span class="cov0" title="0">{
+func FetchIssues(owner string, fetchAll bool, client issues.HttpClient) ([]types.Issue, error) <span class="cov8" title="1">{
         logging.Info(fmt.Sprintf("Searching GitHub issues in org: %s", owner))
         conf, _ := config.LoadConfig()
 
@@ -293,7 +298,7 @@ func FetchIssues(owner string, fetchAll bool) ([]types.Issue, error) <span class
         page := 1
         var allIssues []types.Issue
 
-        for </span><span class="cov0" title="0">{
+        for </span><span class="cov8" title="1">{
                 api := fmt.Sprintf("%s/search/issues?q=%s&amp;per_page=100&amp;page=%d", baseURL, encodedQuery, page)
                 logging.Debug(fmt.Sprintf("Fetching %s", api))
                 req, err := http.NewRequest("GET", api, nil)
@@ -301,42 +306,41 @@ func FetchIssues(owner string, fetchAll bool) ([]types.Issue, error) <span class
                         return nil, fmt.Errorf("creating request: %w", err)
                 }</span>
 
-                <span class="cov0" title="0">req.Header.Set("Authorization", "token "+conf.GitHubToken)
+                <span class="cov8" title="1">req.Header.Set("Authorization", "token "+conf.GitHubToken)
                 req.Header.Set("Accept", "application/vnd.github.v3+json")
 
-                client := &amp;http.Client{}
                 resp, err := client.Do(req)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
-                <span class="cov0" title="0">defer resp.Body.Close()
+                <span class="cov8" title="1">defer resp.Body.Close()
 
                 if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("GitHub API error: %s", resp.Status)
                 }</span>
 
-                <span class="cov0" title="0">var result IssueResponse
+                <span class="cov8" title="1">var result IssueResponse
                 if err := json.NewDecoder(resp.Body).Decode(&amp;result); err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
 
                 // Set Repo &amp; Org for each issue
-                <span class="cov0" title="0">for i := range result.Items </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">for i := range result.Items </span><span class="cov0" title="0">{
                         result.Items[i].Org = owner
                         result.Items[i].Repo = parseRepo(result.Items[i].URL)
                         result.Items[i].Read = false
                 }</span>
 
-                <span class="cov0" title="0">allIssues = append(allIssues, result.Items...)
+                <span class="cov8" title="1">allIssues = append(allIssues, result.Items...)
 
-                if !fetchAll || len(result.Items) == 0 || page == 10 </span><span class="cov0" title="0">{
+                if !fetchAll || len(result.Items) == 0 || page == 10 </span><span class="cov8" title="1">{
                         break</span>
                 }
 
                 <span class="cov0" title="0">page++</span>
         }
 
-        <span class="cov0" title="0">logging.Info(fmt.Sprintf("Found %d issues in org: %s", len(allIssues), owner))
+        <span class="cov8" title="1">logging.Info(fmt.Sprintf("Found %d issues in org: %s", len(allIssues), owner))
         return allIssues, nil</span>
 }
 </pre>
@@ -348,19 +352,32 @@ import (
 )
 
 // parseRepo extracts the repository name from html_url.
-func parseRepo(url string) string <span class="cov0" title="0">{
+func parseRepo(url string) string <span class="cov8" title="1">{
         // https://github.com/{org}/{repo}/issues/{id}
         url = strings.Replace(url, "https://github.com", "", 1)
         parts := strings.Split(url, "/")
 
-        if len(parts) &gt;= 2 </span><span class="cov0" title="0">{
+        if len(parts) &gt;= 2 </span><span class="cov8" title="1">{
                 return parts[2]
         }</span>
-        <span class="cov0" title="0">return ""</span>
+        <span class="cov8" title="1">return ""</span>
 }
 </pre>
 		
-		<pre class="file" id="file4" style="display: none">package logging
+		<pre class="file" id="file4" style="display: none">package issues
+
+import "net/http"
+
+type ClientMock struct {
+    DoFunc func(req *http.Request) (*http.Response, error)
+}
+
+func (c *ClientMock) Do(req *http.Request) (*http.Response, error) <span class="cov8" title="1">{
+    return c.DoFunc(req)
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package logging
 
 import (
         "log"
@@ -410,12 +427,13 @@ func Error(message string) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package scheduler
+		<pre class="file" id="file6" style="display: none">package scheduler
 
 import (
         "fmt"
         "time"
 
+        "github.com/shaunmolloy/bugbox/internal/issues"
         "github.com/shaunmolloy/bugbox/internal/issues/github"
         "github.com/shaunmolloy/bugbox/internal/logging"
         "github.com/shaunmolloy/bugbox/internal/storage/config"
@@ -423,22 +441,22 @@ import (
 )
 
 // FetchIssues starts a goroutine that polls for GitHub issues every minute
-func FetchIssues() <span class="cov0" title="0">{
+func FetchIssues(client issues.HttpClient) <span class="cov0" title="0">{
         go func() </span><span class="cov0" title="0">{
                 config.PruneInvalidOrgs()
-                handleGitHub(true)
+                handleGitHub(true, client)
 
                 // Then fetch every minute
                 ticker := time.NewTicker(1 * time.Minute)
                 for range ticker.C </span><span class="cov0" title="0">{
-                        handleGitHub(false)
+                        handleGitHub(false, client)
                 }</span>
         }()
 }
 
-func handleGitHub(fetchAll bool) <span class="cov0" title="0">{
+func handleGitHub(fetchAll bool, client issues.HttpClient) <span class="cov0" title="0">{
         logging.Info("Fetching GitHub issues...")
-        err := github.FetchAllIssues(fetchAll)
+        err := github.FetchAllIssues(fetchAll, client)
         if err != nil </span><span class="cov0" title="0">{
                 logging.Error(fmt.Sprintf("Fetching error: %v", err))
                 return
@@ -456,7 +474,7 @@ func handleGitHub(fetchAll bool) <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package config
+		<pre class="file" id="file7" style="display: none">package config
 
 import (
         "encoding/json"
@@ -504,7 +522,7 @@ func LoadConfig() (Config, error) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">package config
+		<pre class="file" id="file8" style="display: none">package config
 
 import (
         "os"
@@ -514,12 +532,12 @@ import (
 var IssuesPath = filepath.Join(os.Getenv("HOME"), ".config", "bugbox", "issues.json")
 
 // SaveIssues saves issues to a file
-func SaveIssues(cfg Issues) error <span class="cov0" title="0">{
+func SaveIssues(cfg Issues) error <span class="cov8" title="1">{
         return SaveToFile(IssuesPath, cfg)
 }</span>
 
 // LoadIssues loads issues from a file
-func LoadIssues() (Issues, error) <span class="cov0" title="0">{
+func LoadIssues() (Issues, error) <span class="cov8" title="1">{
         var cfg Issues
         err := LoadFromFile(IssuesPath, &amp;cfg)
         return cfg, err
@@ -555,7 +573,7 @@ func PruneInvalidOrgs() error <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package config
+		<pre class="file" id="file9" style="display: none">package config
 
 import (
         "encoding/json"
@@ -617,7 +635,7 @@ func FlattenIssues(issues Issues) []types.Issue <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package tui
+		<pre class="file" id="file10" style="display: none">package tui
 
 import (
         "fmt"
@@ -1071,7 +1089,7 @@ func openBrowser(url string) error <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package tui
+		<pre class="file" id="file11" style="display: none">package tui
 
 import (
         "sort"
@@ -1109,7 +1127,7 @@ func sortIssues(issues []types.Issue) <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file11" style="display: none">package types
+		<pre class="file" id="file12" style="display: none">package types
 
 import (
         "encoding/json"
@@ -1123,36 +1141,36 @@ const (
         StateClosed
 )
 
-func (s State) String() string <span class="cov0" title="0">{
+func (s State) String() string <span class="cov8" title="1">{
         switch s </span>{
-        case StateClosed:<span class="cov0" title="0">
+        case StateClosed:<span class="cov8" title="1">
                 return "closed"</span>
-        default:<span class="cov0" title="0">
+        default:<span class="cov8" title="1">
                 return "open"</span>
         }
 }
 
-func (s State) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
+func (s State) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
         return json.Marshal(s.String())
 }</span>
 
-func (s *State) UnmarshalJSON(data []byte) error <span class="cov0" title="0">{
+func (s *State) UnmarshalJSON(data []byte) error <span class="cov8" title="1">{
         var str string
-        if err := json.Unmarshal(data, &amp;str); err != nil </span><span class="cov0" title="0">{
+        if err := json.Unmarshal(data, &amp;str); err != nil </span><span class="cov8" title="1">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">switch strings.ToLower(str) </span>{
-        case "closed":<span class="cov0" title="0">
+        <span class="cov8" title="1">switch strings.ToLower(str) </span>{
+        case "closed":<span class="cov8" title="1">
                 *s = StateClosed</span>
-        default:<span class="cov0" title="0">
+        default:<span class="cov8" title="1">
                 *s = StateOpen</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">package utils
+		<pre class="file" id="file13" style="display: none">package utils
 
 import (
         "fmt"
@@ -1160,32 +1178,32 @@ import (
 )
 
 // RelativeTime returns a human-readable relative time string like "2 hours ago".
-func RelativeTime(t time.Time) string <span class="cov0" title="0">{
+func RelativeTime(t time.Time) string <span class="cov8" title="1">{
         duration := time.Since(t)
 
         switch </span>{
-        case duration &lt; time.Minute:<span class="cov0" title="0">
+        case duration &lt; time.Minute:<span class="cov8" title="1">
                 return "just now"</span>
-        case duration &lt; time.Hour:<span class="cov0" title="0">
+        case duration &lt; time.Hour:<span class="cov8" title="1">
                 minutes := int(duration.Minutes())
                 return fmt.Sprintf("%d minute%s ago", minutes, plural(minutes))</span>
-        case duration &lt; 24*time.Hour:<span class="cov0" title="0">
+        case duration &lt; 24*time.Hour:<span class="cov8" title="1">
                 hours := int(duration.Hours())
                 return fmt.Sprintf("%d hour%s ago", hours, plural(hours))</span>
-        case duration &lt; 30*24*time.Hour:<span class="cov0" title="0">
+        case duration &lt; 30*24*time.Hour:<span class="cov8" title="1">
                 days := int(duration.Hours() / 24)
                 return fmt.Sprintf("%d day%s ago", days, plural(days))</span>
-        default:<span class="cov0" title="0">
+        default:<span class="cov8" title="1">
                 months := int(duration.Hours() / (24 * 30))
                 return fmt.Sprintf("%d month%s ago", months, plural(months))</span>
         }
 }
 
-func plural(n int) string <span class="cov0" title="0">{
-        if n != 1 </span><span class="cov0" title="0">{
+func plural(n int) string <span class="cov8" title="1">{
+        if n != 1 </span><span class="cov8" title="1">{
                 return "s"
         }</span>
-        <span class="cov0" title="0">return ""</span>
+        <span class="cov8" title="1">return ""</span>
 }
 </pre>
 		
