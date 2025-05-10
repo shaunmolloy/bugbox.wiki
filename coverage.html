@@ -3,7 +3,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-		<title>main: Go Coverage Report</title>
+		<title>github: Go Coverage Report</title>
 		<style>
 			body {
 				background: black;
@@ -55,33 +55,23 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/shaunmolloy/bugbox/cmd/main/main.go (0.0%)</option>
+				<option value="file0">github.com/shaunmolloy/bugbox/internal/issues/github/github.go (55.0%)</option>
 				
-				<option value="file1">github.com/shaunmolloy/bugbox/cmd/setup/setup.go (0.0%)</option>
+				<option value="file1">github.com/shaunmolloy/bugbox/internal/issues/github/utils.go (100.0%)</option>
 				
-				<option value="file2">github.com/shaunmolloy/bugbox/internal/issues/github/github.go (51.7%)</option>
+				<option value="file2">github.com/shaunmolloy/bugbox/internal/issues/request.go (0.0%)</option>
 				
-				<option value="file3">github.com/shaunmolloy/bugbox/internal/issues/github/utils.go (100.0%)</option>
+				<option value="file3">github.com/shaunmolloy/bugbox/internal/logging/logging.go (85.7%)</option>
 				
-				<option value="file4">github.com/shaunmolloy/bugbox/internal/issues/request.go (100.0%)</option>
+				<option value="file4">github.com/shaunmolloy/bugbox/internal/storage/config/config.go (93.8%)</option>
 				
-				<option value="file5">github.com/shaunmolloy/bugbox/internal/logging/logging.go (85.7%)</option>
+				<option value="file5">github.com/shaunmolloy/bugbox/internal/storage/config/issues.go (23.5%)</option>
 				
-				<option value="file6">github.com/shaunmolloy/bugbox/internal/scheduler/fetch_issues.go (0.0%)</option>
+				<option value="file6">github.com/shaunmolloy/bugbox/internal/storage/config/utils.go (91.7%)</option>
 				
-				<option value="file7">github.com/shaunmolloy/bugbox/internal/storage/config/config.go (93.8%)</option>
+				<option value="file7">github.com/shaunmolloy/bugbox/internal/types/state.go (100.0%)</option>
 				
-				<option value="file8">github.com/shaunmolloy/bugbox/internal/storage/config/issues.go (23.5%)</option>
-				
-				<option value="file9">github.com/shaunmolloy/bugbox/internal/storage/config/utils.go (91.7%)</option>
-				
-				<option value="file10">github.com/shaunmolloy/bugbox/internal/tui/tui.go (0.0%)</option>
-				
-				<option value="file11">github.com/shaunmolloy/bugbox/internal/tui/utils.go (0.0%)</option>
-				
-				<option value="file12">github.com/shaunmolloy/bugbox/internal/types/state.go (100.0%)</option>
-				
-				<option value="file13">github.com/shaunmolloy/bugbox/internal/utils/time.go (100.0%)</option>
+				<option value="file8">github.com/shaunmolloy/bugbox/internal/utils/time.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -95,129 +85,7 @@
 		</div>
 		<div id="content">
 		
-		<pre class="file" id="file0" style="display: none">package main
-
-import (
-        "fmt"
-        "log"
-        "net/http"
-        "os"
-
-        "github.com/shaunmolloy/bugbox/cmd/setup"
-        "github.com/shaunmolloy/bugbox/internal/logging"
-        "github.com/shaunmolloy/bugbox/internal/scheduler"
-        "github.com/shaunmolloy/bugbox/internal/tui"
-)
-
-func main() <span class="cov0" title="0">{
-        if err := logging.SetupLogger(); err != nil </span><span class="cov0" title="0">{
-                log.Printf("Error setting up logger: %v\n", err)
-                os.Exit(1)
-        }</span>
-        <span class="cov0" title="0">logging.Info("BugBox started")
-
-        if err := setup.Setup(); err != nil </span><span class="cov0" title="0">{
-                logging.Error(fmt.Sprintf("Setup failed: %v\n", err))
-                os.Exit(1)
-        }</span>
-
-        <span class="cov0" title="0">client := &amp;http.Client{}
-        scheduler.FetchIssues(client)
-        tui.Start()</span>
-}
-</pre>
-		
-		<pre class="file" id="file1" style="display: none">package setup
-
-import (
-        "bufio"
-        "fmt"
-        "os"
-        "strings"
-
-        "github.com/shaunmolloy/bugbox/internal/logging"
-        "github.com/shaunmolloy/bugbox/internal/storage/config"
-)
-
-func Setup() error <span class="cov0" title="0">{
-        if !isSetup() </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-
-        <span class="cov0" title="0">clearTerminal()
-
-        logging.Info("Starting setup")
-
-        conf, err := config.LoadConfig()
-        if err != nil </span><span class="cov0" title="0">{
-                conf = config.Config{} // fallback to default
-        }</span>
-
-        <span class="cov0" title="0">handleGitHubToken(&amp;conf)
-        handleGitHubOrgs(&amp;conf)
-
-        logging.Info("Saving config...")
-        if err := config.SaveConfig(conf); err != nil </span><span class="cov0" title="0">{
-                logging.Error(fmt.Sprintf("Error saving config: %v\n", err))
-                return err
-        }</span>
-
-        <span class="cov0" title="0">if err := config.Validate(); err != nil </span><span class="cov0" title="0">{
-                logging.Error(fmt.Sprintf("Config format is invalid: %v\n", err))
-                return err
-        }</span>
-
-        <span class="cov0" title="0">logging.Info("Setup complete!")
-        return nil</span>
-}
-
-func isSetup() bool <span class="cov0" title="0">{
-        if len(os.Args) &gt; 1 &amp;&amp; os.Args[1] == "setup" </span><span class="cov0" title="0">{
-                return true
-        }</span>
-        <span class="cov0" title="0">if exists, _ := config.IsExist(config.ConfigPath); exists </span><span class="cov0" title="0">{
-                return true
-        }</span>
-        <span class="cov0" title="0">if err := config.Validate(); err != nil </span><span class="cov0" title="0">{
-                return true
-        }</span>
-        <span class="cov0" title="0">return false</span>
-}
-
-func clearTerminal() <span class="cov0" title="0">{
-        fmt.Print("\033[H\033[2J")
-}</span>
-
-func handleGitHubToken(conf *config.Config) error <span class="cov0" title="0">{
-        fmt.Printf("\nEnter your GitHub personal access token [%s]: ", conf.GitHubToken)
-        input := parseInput()
-        if input != "" </span><span class="cov0" title="0">{
-                conf.GitHubToken = input
-        }</span>
-        <span class="cov0" title="0">return nil</span>
-}
-
-func handleGitHubOrgs(conf *config.Config) error <span class="cov0" title="0">{
-        fmt.Printf("\nEnter GitHub org(s) (space-separated) [%s]: ", strings.Join(conf.Orgs, " "))
-        input := strings.Split(parseInput(), " ")
-        if len(input) &gt; 0 &amp;&amp; input[0] != "" </span><span class="cov0" title="0">{
-                conf.Orgs = input
-        }</span>
-        <span class="cov0" title="0">return nil</span>
-}
-
-func parseInput() string <span class="cov0" title="0">{
-        reader := bufio.NewReader(os.Stdin)
-        value, err := reader.ReadString('\n')
-        value = strings.TrimSpace(value)
-        if err != nil </span><span class="cov0" title="0">{
-                logging.Error(fmt.Sprintf("Error reading value: %v\n", err))
-        }</span>
-        <span class="cov0" title="0">return value</span>
-}
-</pre>
-		
-		<pre class="file" id="file2" style="display: none">package github
+		<pre class="file" id="file0" style="display: none">package github
 
 import (
         "encoding/json"
@@ -238,7 +106,7 @@ func FetchAllIssues(fetchAll bool, client issues.HttpClient) error <span class="
 
         // Load existing issues
         issuesConf, err := config.LoadIssues()
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 issuesConf = config.Issues{} // Initialize an empty Issues map
                 logging.Error(fmt.Sprintf("Error loading existing issues: %v", err))
         }</span>
@@ -345,7 +213,7 @@ func FetchIssues(owner string, fetchAll bool, client issues.HttpClient) ([]types
 }
 </pre>
 		
-		<pre class="file" id="file3" style="display: none">package github
+		<pre class="file" id="file1" style="display: none">package github
 
 import (
         "strings"
@@ -364,20 +232,20 @@ func parseRepo(url string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file4" style="display: none">package issues
+		<pre class="file" id="file2" style="display: none">package issues
 
 import "net/http"
 
 type ClientMock struct {
-    DoFunc func(req *http.Request) (*http.Response, error)
+        DoFunc func(req *http.Request) (*http.Response, error)
 }
 
-func (c *ClientMock) Do(req *http.Request) (*http.Response, error) <span class="cov8" title="1">{
-    return c.DoFunc(req)
+func (c *ClientMock) Do(req *http.Request) (*http.Response, error) <span class="cov0" title="0">{
+        return c.DoFunc(req)
 }</span>
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package logging
+		<pre class="file" id="file3" style="display: none">package logging
 
 import (
         "log"
@@ -427,54 +295,7 @@ func Error(message string) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package scheduler
-
-import (
-        "fmt"
-        "time"
-
-        "github.com/shaunmolloy/bugbox/internal/issues"
-        "github.com/shaunmolloy/bugbox/internal/issues/github"
-        "github.com/shaunmolloy/bugbox/internal/logging"
-        "github.com/shaunmolloy/bugbox/internal/storage/config"
-        "github.com/shaunmolloy/bugbox/internal/tui"
-)
-
-// FetchIssues starts a goroutine that polls for GitHub issues every minute
-func FetchIssues(client issues.HttpClient) <span class="cov0" title="0">{
-        go func() </span><span class="cov0" title="0">{
-                config.PruneInvalidOrgs()
-                handleGitHub(true, client)
-
-                // Then fetch every minute
-                ticker := time.NewTicker(1 * time.Minute)
-                for range ticker.C </span><span class="cov0" title="0">{
-                        handleGitHub(false, client)
-                }</span>
-        }()
-}
-
-func handleGitHub(fetchAll bool, client issues.HttpClient) <span class="cov0" title="0">{
-        logging.Info("Fetching GitHub issues...")
-        err := github.FetchAllIssues(fetchAll, client)
-        if err != nil </span><span class="cov0" title="0">{
-                logging.Error(fmt.Sprintf("Fetching error: %v", err))
-                return
-        }</span>
-        <span class="cov0" title="0">logging.Info("Fetched GitHub issues successfully")
-
-        // Signal the TUI to refresh with the updated issues
-        // Use non-blocking send to prevent hanging if channel is full
-        select </span>{
-        case tui.RefreshChan &lt;- struct{}{}:<span class="cov0" title="0">
-                logging.Info("Sent refresh signal to TUI")</span>
-        default:<span class="cov0" title="0"></span>
-                // Channel is full, no need to send another signal
-        }
-}
-</pre>
-		
-		<pre class="file" id="file7" style="display: none">package config
+		<pre class="file" id="file4" style="display: none">package config
 
 import (
         "encoding/json"
@@ -522,7 +343,7 @@ func LoadConfig() (Config, error) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package config
+		<pre class="file" id="file5" style="display: none">package config
 
 import (
         "os"
@@ -573,7 +394,7 @@ func PruneInvalidOrgs() error <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package config
+		<pre class="file" id="file6" style="display: none">package config
 
 import (
         "encoding/json"
@@ -635,499 +456,7 @@ func FlattenIssues(issues Issues) []types.Issue <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package tui
-
-import (
-        "fmt"
-        "os/exec"
-        "runtime"
-        "strings"
-
-        "github.com/gdamore/tcell/v2"
-        "github.com/rivo/tview"
-        "github.com/shaunmolloy/bugbox/internal/logging"
-        "github.com/shaunmolloy/bugbox/internal/storage/config"
-        "github.com/shaunmolloy/bugbox/internal/utils"
-)
-
-// RefreshChan is a channel that receives signals to refresh the TUI
-var RefreshChan = make(chan struct{}, 1)
-
-// Global state for controlling UI elements
-var (
-        conf               = config.Config{}
-        showSearch         = false
-        searchQuery        = ""
-        orgFilter          = ""
-        useVerticalLayout  = false
-        currentScreenWidth = 0
-        selectedRow        = 1
-        // Colors
-        primaryColor   = tcell.ColorLimeGreen
-        secondaryColor = tcell.ColorDarkOliveGreen
-        grayColor      = tcell.ColorDarkGray
-)
-
-const (
-        breakpointSmall  = 72
-        breakpointXSmall = 100
-        breakpointMedium = 130
-        breakpointLarge  = 180
-)
-
-// Init function to set up the global styles
-func init() <span class="cov0" title="0">{
-        // Set global styles to prevent focus highlighting
-        tview.Styles.PrimitiveBackgroundColor = tcell.ColorBlack
-        tview.Styles.BorderColor = tcell.ColorGrey
-        tview.Styles.TitleColor = tcell.ColorGrey
-}</span>
-
-// Start initializes and runs the TUI
-func Start() error <span class="cov0" title="0">{
-        app := tview.NewApplication()
-        app.EnableMouse(false) // Disable mouse input
-
-        handleKeyboardShortcuts(app)
-
-        // Go routine for refresh handler and resize handler
-        go func() </span><span class="cov0" title="0">{
-                for range RefreshChan </span><span class="cov0" title="0">{
-                        logging.Info(fmt.Sprintf("Refreshing TUI. Width: %d", currentScreenWidth))
-                        conf, _ = config.LoadConfig()
-                        app.QueueUpdateDraw(func() </span><span class="cov0" title="0">{
-                                // Replace the layout with a refreshed one
-                                newLayout := layout()
-                                app.SetRoot(newLayout, true)
-                        }</span>)
-                }
-        }()
-
-        // Create a handler for terminal resize events
-        <span class="cov0" title="0">var lastWidth int
-        app.SetBeforeDrawFunc(func(screen tcell.Screen) bool </span><span class="cov0" title="0">{
-                width, _ := screen.Size()
-                currentScreenWidth = width
-
-                if width != lastWidth </span><span class="cov0" title="0">{
-                        RefreshChan &lt;- struct{}{} // Trigger a refresh
-                }</span>
-
-                <span class="cov0" title="0">lastWidth = width
-                return false</span> // Allow normal drawing
-        })
-
-        // Create the initial layout
-        <span class="cov0" title="0">rootFlex := layout()
-
-        if err := app.SetRoot(rootFlex, true).Run(); err != nil </span><span class="cov0" title="0">{
-                logging.Error(fmt.Sprintf("Error: Failed to run TUI: %v", err))
-                return err
-        }</span>
-
-        <span class="cov0" title="0">return nil</span>
-}
-
-func layout() tview.Primitive <span class="cov0" title="0">{
-        rootFlex := tview.NewFlex().SetDirection(tview.FlexRow)
-
-        // Use vertical layout for small screens
-        useVerticalLayout = currentScreenWidth &lt; breakpointLarge
-        if useVerticalLayout </span><span class="cov0" title="0">{
-                rootFlex.AddItem(issuesView(), 0, 3, !showSearch) // Issues take 3/4 of height
-                rootFlex.AddItem(orgsView(), 0, 1, false)         // Orgs take 1/4 of height
-        }</span> else<span class="cov0" title="0"> {
-                // Default horizontal layout for wider screens
-                innerFlex := tview.NewFlex().SetDirection(tview.FlexColumn).
-                        AddItem(issuesView(), 0, 1, !showSearch). // Focus on issues when search is hidden
-                        AddItem(orgsView(), 30, 0, false)         // Orgs take fixed 30 columns
-
-                rootFlex.AddItem(innerFlex, 0, 1, !showSearch)
-        }</span>
-
-        <span class="cov0" title="0">if showSearch </span><span class="cov0" title="0">{
-                rootFlex.AddItem(searchView(), 1, 0, true) // Focus on search when visible
-        }</span>
-
-        <span class="cov0" title="0">rootFlex.AddItem(shortcutsView(), 1, 0, false)
-        return rootFlex</span>
-}
-
-func handleKeyboardShortcuts(app *tview.Application) <span class="cov0" title="0">{
-        app.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey </span><span class="cov0" title="0">{
-                // If "q" is pressed, stop the application
-                if event.Key() == tcell.KeyRune &amp;&amp; event.Rune() == 'q' </span><span class="cov0" title="0">{
-                        app.Stop()
-                        return nil
-                }</span>
-
-                // If "/" is pressed, toggle search view
-                <span class="cov0" title="0">if event.Key() == tcell.KeyRune &amp;&amp; event.Rune() == '/' </span><span class="cov0" title="0">{
-                        showSearch = !showSearch
-                        // Use the existing refresh mechanism
-                        RefreshChan &lt;- struct{}{}
-                        return nil // Consume the event
-                }</span>
-
-                // If "Tab" is pressed, filter by next org
-                <span class="cov0" title="0">if event.Key() == tcell.KeyTab &amp;&amp; !showSearch </span><span class="cov0" title="0">{
-                        cycleOrgFilter()
-                        logging.Info(fmt.Sprintf("Filtering by org: %s", fallback(orgFilter, "(none)")))
-                        RefreshChan &lt;- struct{}{}
-                        return nil // Consume the event
-                }</span>
-
-                // If "Esc" is pressed, clear the org filter
-                <span class="cov0" title="0">if event.Key() == tcell.KeyEscape &amp;&amp; orgFilter != "" </span><span class="cov0" title="0">{
-                        orgFilter = ""
-                        logging.Info("Clearing org filter")
-                        RefreshChan &lt;- struct{}{}
-                        return nil // Consume the event
-                }</span>
-
-                <span class="cov0" title="0">return event</span>
-        })
-}
-
-func cycleOrgFilter() <span class="cov0" title="0">{
-        if len(conf.Orgs) == 0 </span><span class="cov0" title="0">{
-                return
-        }</span>
-
-        // If orgFilter is empty, set it to the first org
-        <span class="cov0" title="0">if orgFilter == "" </span><span class="cov0" title="0">{
-                orgFilter = conf.Orgs[0]
-                return
-        }</span>
-
-        // Find the index of the current orgFilter
-        <span class="cov0" title="0">index := indexOf(conf.Orgs, orgFilter)
-
-        // Can we switch to the next org?
-        if index+1 &lt; len(conf.Orgs) </span><span class="cov0" title="0">{
-                orgFilter = conf.Orgs[index+1]
-                return
-        }</span>
-
-        // If orgFilter was last org, reset to empty
-        <span class="cov0" title="0">orgFilter = ""</span>
-}
-
-func orgsView() tview.Primitive <span class="cov0" title="0">{
-        table := tview.NewTable().SetFixed(1, 0)
-        for row, org := range conf.Orgs </span><span class="cov0" title="0">{
-                cell := tview.NewTableCell(org)
-                if org == orgFilter </span><span class="cov0" title="0">{
-                        cell.SetBackgroundColor(tcell.ColorWhite).
-                                SetTextColor(tcell.ColorBlack).
-                                SetExpansion(1)
-                }</span>
-                <span class="cov0" title="0">table.SetCell(row+0, 0, cell)</span>
-        }
-
-        // Set title to indicate filtering
-        <span class="cov0" title="0">title := fmt.Sprintf("Orgs (%d)", len(conf.Orgs))
-
-        flex := tview.NewFlex().SetDirection(tview.FlexRow)
-        flex.SetTitle(title).SetTitleColor(primaryColor).SetBorder(true)
-
-        flex.AddItem(table, 0, 1, false)
-        return flex</span>
-}
-
-func issuesView() tview.Primitive <span class="cov0" title="0">{
-        issuesMap, _ := config.LoadIssues()
-        issues := config.FlattenIssues(issuesMap)
-        sortIssues(issues)
-
-        // Create a selectable table
-        table := tview.NewTable().
-                SetFixed(1, 0).            // Lock header row
-                SetSelectable(true, false) // Enable row selection only
-
-        // Define column widths - use expansion to control the width ratios
-        colExpansions := []int{8, 1, 1} // Title, Org, Created
-
-        // Header row
-        headers := []string{"Title", "Org", "Created"}
-
-        // Add "Repo" column if the screen is wide enough
-        if currentScreenWidth &gt; breakpointMedium </span><span class="cov0" title="0">{
-                headers = append(headers, "")            // extend slice by 1
-                index := 2                               // insert after "Org"
-                copy(headers[index+1:], headers[index:]) // shift elements right
-                headers[index] = "Repo"                  // insert new value
-                colExpansions = []int{7, 1, 1, 1}        // Title, Repo, Org, Created
-        }</span>
-
-        <span class="cov0" title="0">for i, h := range headers </span><span class="cov0" title="0">{
-                cell := tview.NewTableCell(fmt.Sprintf("[::b]%s", h)).
-                        SetTextColor(tcell.ColorLightGrey).
-                        SetExpansion(colExpansions[i])
-                table.SetCell(0, i, cell)
-        }</span>
-
-        // Filter issues based on searchQuery and orgFilter
-        <span class="cov0" title="0">filteredIssues := issues
-
-        // Apply filters
-        if searchQuery != "" || orgFilter != "" </span><span class="cov0" title="0">{
-                filteredIssues = nil
-                query := strings.ToLower(searchQuery)
-                for _, issue := range issues </span><span class="cov0" title="0">{
-                        // Check if issue matches all active filters
-                        matchesSearch := true
-                        matchesOrg := true
-
-                        // Apply search filter if active
-                        if searchQuery != "" </span><span class="cov0" title="0">{
-                                matchesSearch = strings.Contains(strings.ToLower(issue.Title), query) ||
-                                        strings.Contains(strings.ToLower(issue.Org), query)
-                        }</span>
-
-                        // Apply org filter if active
-                        <span class="cov0" title="0">if orgFilter != "" </span><span class="cov0" title="0">{
-                                matchesOrg = issue.Org == orgFilter
-                        }</span>
-
-                        // Add issue if it matches all active filters
-                        <span class="cov0" title="0">if matchesSearch &amp;&amp; matchesOrg </span><span class="cov0" title="0">{
-                                filteredIssues = append(filteredIssues, issue)
-                        }</span>
-                }
-        }
-
-        // Data rows
-        <span class="cov0" title="0">for row, issue := range filteredIssues </span><span class="cov0" title="0">{
-                // Truncate title based on screen width
-                title := issue.Title
-                switch </span>{
-                case currentScreenWidth &lt; breakpointSmall &amp;&amp; len(title) &gt; 30:<span class="cov0" title="0">
-                        title = title[:30]
-                        break</span>
-                case currentScreenWidth &lt; breakpointXSmall &amp;&amp; len(title) &gt; 50:<span class="cov0" title="0">
-                        title = title[:50]
-                        break</span>
-                case currentScreenWidth &lt; breakpointLarge:<span class="cov0" title="0">
-                        if len(title) &gt; 72 </span><span class="cov0" title="0">{
-                                title = title[:72]
-                        }</span>
-                        <span class="cov0" title="0">if len(issue.Org) &gt; 15 </span><span class="cov0" title="0">{
-                                issue.Org = issue.Org[:15]
-                        }</span>
-                        <span class="cov0" title="0">if len(issue.Repo) &gt; 15 </span><span class="cov0" title="0">{
-                                issue.Repo = issue.Repo[:15]
-                        }</span>
-                        <span class="cov0" title="0">break</span>
-                case len(title) &gt; 120:<span class="cov0" title="0">
-                        title = title[:120]
-                        break</span>
-                }
-
-                <span class="cov0" title="0">cells := []*tview.TableCell{
-                        tview.NewTableCell(title),
-                        tview.NewTableCell(issue.Org),
-                }
-
-                if currentScreenWidth &gt; breakpointMedium </span><span class="cov0" title="0">{
-                        cells = append(cells, tview.NewTableCell(issue.Repo))
-                }</span>
-
-                <span class="cov0" title="0">createdAt := utils.RelativeTime(issue.CreatedAt)
-                cells = append(cells, tview.NewTableCell(createdAt))
-
-                for col, cell := range cells </span><span class="cov0" title="0">{
-                        if issue.Read </span><span class="cov0" title="0">{
-                                cell.SetTextColor(grayColor)
-                        }</span>
-                        <span class="cov0" title="0">table.SetCell(row+1, col, cell)</span>
-                }
-        }
-
-        // Handle selection - only allow selecting data rows, not the header
-        <span class="cov0" title="0">if len(filteredIssues) &gt; 0 </span><span class="cov0" title="0">{
-                // Use the remembered selected row if possible
-                if selectedRow &lt; len(filteredIssues)+1 </span><span class="cov0" title="0">{
-                        table.Select(selectedRow, 0)
-                }</span> else<span class="cov0" title="0"> {
-                        table.Select(1, 0) // Select first data row if previous selection is out of bounds
-                        selectedRow = 1
-                }</span>
-        }
-
-        // Custom selection handler to prevent selecting header and update selected row
-        <span class="cov0" title="0">table.SetSelectionChangedFunc(func(row, column int) </span><span class="cov0" title="0">{
-                // If header row is selected, move to first data row if available
-                if row == 0 &amp;&amp; len(filteredIssues) &gt; 0 </span><span class="cov0" title="0">{
-                        table.Select(1, 0)
-                        selectedRow = 1
-                }</span> else<span class="cov0" title="0"> if row &gt; 0 </span><span class="cov0" title="0">{
-                        // Update selected row when user navigates
-                        selectedRow = row
-                }</span>
-        })
-
-        <span class="cov0" title="0">table.SetSelectedFunc(func(row, column int) </span><span class="cov0" title="0">{
-                // Handle row selection (user pressed Enter on a row)
-                if row &gt; 0 &amp;&amp; row &lt;= len(filteredIssues) </span><span class="cov0" title="0">{
-                        issue := filteredIssues[row-1]
-                        logging.Info(fmt.Sprintf("Opening issue in browser: %s", issue.Title))
-
-                        // Open the issue URL in the default browser
-                        if err := openBrowser(issue.URL); err != nil </span><span class="cov0" title="0">{
-                                logging.Error(fmt.Sprintf("Failed to open browser: %v", err))
-                        }</span>
-
-                        // Mark issue as read
-                        <span class="cov0" title="0">issue.Read = true
-
-                        // Update the issue in the map
-                        if _, ok := issuesMap[issue.Org]; ok </span><span class="cov0" title="0">{
-                                if _, ok := issuesMap[issue.Org][issue.Repo]; ok </span><span class="cov0" title="0">{
-                                        if _, ok := issuesMap[issue.Org][issue.Repo][issue.ID]; ok </span><span class="cov0" title="0">{
-                                                issuesMap[issue.Org][issue.Repo][issue.ID] = issue
-                                        }</span>
-                                }
-                        }
-
-                        <span class="cov0" title="0">RefreshChan &lt;- struct{}{} // Trigger a refresh
-
-                        // Save the updated issues back to the config
-                        if err := config.SaveIssues(issuesMap); err != nil </span><span class="cov0" title="0">{
-                                logging.Error(fmt.Sprintf("Failed to save issues: %v", err))
-                        }</span>
-                        <span class="cov0" title="0">logging.Info("Saved issues to config")</span>
-                }
-        })
-
-        // Set title to indicate filtering
-        <span class="cov0" title="0">title := fmt.Sprintf("Issues (%d)", len(filteredIssues))
-        if len(filteredIssues) != len(issues) </span><span class="cov0" title="0">{
-                title = fmt.Sprintf("Issues (%d/%d)", len(filteredIssues), len(issues))
-        }</span>
-
-        <span class="cov0" title="0">flex := tview.NewFlex().SetDirection(tview.FlexRow)
-        flex.SetTitle(title).SetTitleColor(primaryColor).SetBorder(true)
-        flex.AddItem(table, 0, 1, true)
-        return flex</span>
-}
-
-func searchView() tview.Primitive <span class="cov0" title="0">{
-        searchField := tview.NewInputField().
-                SetPlaceholder("Search").
-                SetPlaceholderTextColor(tcell.ColorWhite).
-                SetPlaceholderStyle(tcell.StyleDefault.Background(tcell.Color238)).
-                SetFieldBackgroundColor(tcell.Color238).
-                SetFieldTextColor(tcell.ColorWhite).
-                SetText(searchQuery). // Initialize with current search query
-                SetChangedFunc(func(text string) </span><span class="cov0" title="0">{
-                        // Update search query as user types
-                        searchQuery = text
-                        RefreshChan &lt;- struct{}{} // Trigger a refresh
-                }</span>).
-                SetDoneFunc(func(key tcell.Key) <span class="cov0" title="0">{
-                        // When user finishes input (hits Enter/Esc), hide the search view
-                        if key == tcell.KeyEnter </span><span class="cov0" title="0">{
-                                // Keep the current search query
-                                showSearch = false
-                                RefreshChan &lt;- struct{}{} // Trigger a refresh
-                        }</span> else<span class="cov0" title="0"> if key == tcell.KeyEscape </span><span class="cov0" title="0">{
-                                // Clear search query
-                                searchQuery = ""
-                                showSearch = false
-                                RefreshChan &lt;- struct{}{} // Trigger a refresh
-                        }</span>
-                })
-
-        // Create a flex with horizontal padding
-        <span class="cov0" title="0">flex := tview.NewFlex().
-                AddItem(nil, 1, 0, false). // Left padding
-                AddItem(searchField, 0, 1, true).
-                AddItem(nil, 1, 0, false) // Right padding
-
-        return flex</span>
-}
-
-func shortcutsView() tview.Primitive <span class="cov0" title="0">{
-        shortcuts := []string{
-                "↑↓ - Navigate",
-                "Enter - Open",
-                "/ - Search",
-                "Tab - Next Org",
-                "Q - Quit",
-        }
-
-        if showSearch </span><span class="cov0" title="0">{
-                shortcuts = []string{
-                        "Enter - Search",
-                        "Esc - Cancel",
-                        "Q - Quit",
-                }
-        }</span>
-
-        <span class="cov0" title="0">return tview.NewTextView().
-                SetText(strings.Join(shortcuts, "    |    ")).
-                SetTextAlign(tview.AlignCenter).
-                SetTextColor(grayColor)</span>
-}
-
-func openBrowser(url string) error <span class="cov0" title="0">{
-        var cmd *exec.Cmd
-
-        switch runtime.GOOS </span>{
-        case "linux":<span class="cov0" title="0">
-                cmd = exec.Command("xdg-open", url)</span>
-        case "windows":<span class="cov0" title="0">
-                cmd = exec.Command("cmd", "/c", "start", url)</span>
-        case "darwin":<span class="cov0" title="0">
-                cmd = exec.Command("open", url)</span>
-        default:<span class="cov0" title="0">
-                return fmt.Errorf("unsupported platform")</span>
-        }
-
-        <span class="cov0" title="0">return cmd.Start()</span>
-}
-</pre>
-		
-		<pre class="file" id="file11" style="display: none">package tui
-
-import (
-        "sort"
-
-        "github.com/shaunmolloy/bugbox/internal/types"
-)
-
-func indexOf(list []string, value string) int <span class="cov0" title="0">{
-        for i, v := range list </span><span class="cov0" title="0">{
-                if v == value </span><span class="cov0" title="0">{
-                        return i
-                }</span>
-        }
-        <span class="cov0" title="0">return -1</span> // Not found
-}
-
-func fallback(primary string, alt string) string <span class="cov0" title="0">{
-        if primary != "" </span><span class="cov0" title="0">{
-                return primary
-        }</span>
-        <span class="cov0" title="0">return alt</span>
-}
-
-// sortIssues sorts by created, org, and repo
-func sortIssues(issues []types.Issue) <span class="cov0" title="0">{
-        sort.Slice(issues, func(i, j int) bool </span><span class="cov0" title="0">{
-                if !issues[i].CreatedAt.Equal(issues[j].CreatedAt) </span><span class="cov0" title="0">{
-                        return issues[i].CreatedAt.After(issues[j].CreatedAt)
-                }</span>
-                <span class="cov0" title="0">if issues[i].Org != issues[j].Org </span><span class="cov0" title="0">{
-                        return issues[i].Org &lt; issues[j].Org
-                }</span>
-                <span class="cov0" title="0">return issues[i].Repo &lt; issues[j].Repo</span>
-        })
-}
-</pre>
-		
-		<pre class="file" id="file12" style="display: none">package types
+		<pre class="file" id="file7" style="display: none">package types
 
 import (
         "encoding/json"
@@ -1170,7 +499,7 @@ func (s *State) UnmarshalJSON(data []byte) error <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package utils
+		<pre class="file" id="file8" style="display: none">package utils
 
 import (
         "fmt"
