@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/shaunmolloy/bugbox/internal/issues/github/github.go (55.0%)</option>
+				<option value="file0">github.com/shaunmolloy/bugbox/internal/issues/github/github.go (54.1%)</option>
 				
 				<option value="file1">github.com/shaunmolloy/bugbox/internal/issues/github/utils.go (100.0%)</option>
 				
@@ -141,6 +141,7 @@ func FetchAllIssues(fetchAll bool, client issues.HttpClient) error <span class="
                                 if len(issuesConf[issue.Org][issue.Repo]) == 0 </span><span class="cov0" title="0">{
                                         delete(issuesConf[issue.Org], issue.Repo)
                                 }</span>
+                                <span class="cov0" title="0">continue</span>
                         }
 
                         // Store the issue in the hierarchical structure
@@ -160,7 +161,7 @@ func FetchIssues(owner string, fetchAll bool, client issues.HttpClient) ([]types
         logging.Info(fmt.Sprintf("Searching GitHub issues in org: %s", owner))
         conf, _ := config.LoadConfig()
 
-        query := fmt.Sprintf("org:%s is:issue is:open sort:created-desc", owner)
+        query := fmt.Sprintf("org:%s is:issue sort:created-desc", owner)
         encodedQuery := url.QueryEscape(query)
 
         page := 1
